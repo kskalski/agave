@@ -929,6 +929,7 @@ impl<T> HashSetFreelist<T> {
     /// Pops a container off the freelist and returns it.
     ///
     /// The returned container will always be empty.
+    #[must_use]
     fn try_pop(&self) -> Option<ahash::HashSet<T>> {
         let mut inner = self.inner.lock().unwrap();
         let container = inner.list.pop()?;

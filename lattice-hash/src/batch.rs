@@ -120,6 +120,7 @@ impl Staging {
     /// Append `bytes` to the in-progress lane, advancing the cursor; returns
     /// `false` (writing nothing) if they wouldn't fit one chunk, so the caller can
     /// route the message to the `blake3` fallback instead.
+    #[must_use]
     fn try_append(&mut self, bytes: &[u8]) -> bool {
         // `saturating_add` so a huge `bytes` can't wrap the bound check.
         let end = self.cur_len.saturating_add(bytes.len());
@@ -141,6 +142,7 @@ impl Staging {
     /// Zero-pad the in-progress message's final compression block, commit it, and
     /// report whether the batch is now full. `max(1)` keeps an empty message as a
     /// single zeroed root block (= blake3("")).
+    #[must_use]
     fn finish_current(&mut self) -> bool {
         let len = self.cur_len;
         let valid = len.max(1).next_multiple_of(BLOCK_LEN);
@@ -179,6 +181,7 @@ impl Staging {
     }
 
     /// Returns the number of free lanes, which were padded with empty messages.
+    #[must_use]
     fn pad_with_empty_messages(&mut self) -> u16 {
         let num_pads = self.lanes.len().strict_sub(self.count) as u16;
         for lane in &mut self.lanes[self.count..] {
@@ -382,6 +385,7 @@ impl Accumulator {
     /// resetting the running value to [`LtHash::identity`] so the accumulator can
     /// be reused (its SIMD staging buffers are retained). Unlike
     /// [`into_lt_hash`](Self::into_lt_hash), this does not consume `self`.
+    #[must_use]
     pub fn take_lt_hash(&mut self) -> LtHash {
         debug_assert!(
             self.staging.cur_len() == 0 && !self.cur_spilled,
@@ -396,6 +400,7 @@ impl Accumulator {
     /// Flush any staged remainder and return the accumulated lattice hash,
     /// consuming the accumulator. See [`take_lt_hash`](Self::take_lt_hash) to drain
     /// a reusable accumulator behind a `&mut` instead.
+    #[must_use]
     pub fn into_lt_hash(mut self) -> LtHash {
         self.take_lt_hash()
     }
